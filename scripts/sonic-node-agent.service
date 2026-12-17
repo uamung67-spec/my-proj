@@ -1,0 +1,27 @@
+[Unit]
+Description=Sonic Panel node agent — local Xray command queue
+After=network-online.target xray.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/sonic-agent/node.env
+ExecStart=/usr/local/bin/sonic-node-agent.sh
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+CapabilityBoundingSet=
+UMask=0077
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+StateDirectory=sonic-agent
+StateDirectoryMode=0700
+RuntimeDirectory=sonic-agent
+RuntimeDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target
