@@ -1,0 +1,16 @@
+{% extends "panel/base.html" %}
+{% block content %}
+<h1>پیش‌نمایش سفارش پنل</h1>
+{% if refreshed %}<p role="status">اطلاعات تغییر کرده است. صورتحساب تازه را بررسی کنید.</p>{% endif %}
+<p>{{ preview.draft.contact.name }} · {{ preview.draft.contact.phone }} · {{ preview.draft.contact.province }}،
+   {{ preview.draft.contact.city }}، {{ preview.draft.contact.address }}</p>
+<ul>{% for item in preview.invoice.items %}<li>{{ item.variant_code }} · {{ item.name }} · {{ item.title }}
+  × {{ item.quantity }} · قیمت واحد {{ item.unit_price }} تومان</li>{% endfor %}</ul>
+<p>تعداد مرسوله {{ preview.invoice.shipment_count }} · مرسوله رایگان {{ preview.invoice.free_shipments }}</p>
+<p>جمع کالا {{ preview.invoice.items_total }} · ارسال {{ preview.invoice.shipping_cost }} · کارمزد {{ preview.invoice.installment_fee }} تومان</p>
+<p><strong>مبلغ نهایی {{ preview.invoice.total }} تومان</strong></p>
+<form method="post" action="{% url 'manual_order_confirm' preview.pk %}">
+  {% csrf_token %}<button type="submit">تأیید نهایی سفارش</button>
+</form>
+<p><a href="{% url 'manual_order' %}">فرم سفارش</a></p>
+{% endblock %}

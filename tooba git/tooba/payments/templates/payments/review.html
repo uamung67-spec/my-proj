@@ -1,0 +1,38 @@
+{% extends "panel/base.html" %}
+{% block title %}بررسی رسید{% endblock %}
+{% block content %}
+<p><a href="{% url 'catalog_admin:payments_receipt_changelist' %}">فهرست رسیدها</a> ·
+<a href="{% url 'catalog_admin:shop_order_change' order.pk %}">سفارش {{ order.reference }}</a></p>
+<h1>بررسی رسید {{ receipt.pk }}</h1>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+<p>{{ receipt.get_status_display }} · {{ order.customer_name }} · نوبت {{ receipt.installment.number }}</p>
+<p>مبلغ مورد انتظار رسید {{ receipt.expected_amount }} تومان · ماندهٔ تأییدشدهٔ سفارش {{ summary.remaining }} تومان</p>
+<p><a href="{% url 'receipt_image' receipt.pk %}">مشاهدهٔ عکس رسید</a></p>
+{% if receipt.reviewed_by %}<p>بررسی‌کننده {{ receipt.reviewed_by }} · {{ receipt.reviewed_at }} · {{ receipt.review_note }}</p>{% endif %}
+{% if entries %}
+<h2>سابقهٔ دفتر پرداخت این رسید</h2>
+<ul>{% for entry in entries %}<li>{{ entry.get_kind_display }} · {{ entry.amount }} تومان · {{ entry.actor }} · {{ entry.note }}</li>{% endfor %}</ul>
+{% endif %}
+{{ form.errors }}
+{% if receipt.status == "pending" %}
+<form method="post">
+  {% csrf_token %}
+  <p>مبلغ تراکنش بانکی را بررسی کنید. برای رد رسید دلیل لازم است.</p>
+  {{ form.note.label_tag }}{{ form.note }}
+  {% if user.is_superuser %}
+    {{ form.amount.label_tag }}{{ form.amount }}
+    <p>برای دریافت ناقص یا مازاد، مبلغ واقعی و دلیل را ثبت کنید.</p>
+  {% endif %}
+  <button type="submit" name="action" value="approve">تأیید دریافت مبلغ مورد انتظار</button>
+  <button type="submit" name="action" value="reject">رد رسید</button>
+  {% if user.is_superuser %}<button type="submit" name="action" value="adjust">تأیید مبلغ متفاوت</button>{% endif %}
+</form>
+{% elif receipt.status == "approved" and user.is_superuser %}
+<form method="post">
+  {% csrf_token %}
+  <p>اصلاح تأیید، اعتبار این رسید را از ماندهٔ سفارش حذف می‌کند و سابقهٔ اولیه را حفظ می‌کند.</p>
+  {{ form.note.label_tag }}{{ form.note }}
+  <button type="submit" name="action" value="reverse">برگرداندن تأیید رسید</button>
+</form>
+{% endif %}
+{% endblock %}

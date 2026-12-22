@@ -1,0 +1,17 @@
+{% extends "panel/base.html" %}
+{% block content %}
+<p><a href="{% url 'catalog_admin:shop_order_changelist' %}">سفارش‌ها</a></p>
+<h1>سفارش تلفنی یا حضوری</h1>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+<form method="post">
+  {% csrf_token %}{{ contact.as_p }}
+  <h2>اقلام سفارش</h2>
+  {{ lines.management_form }}{{ lines.non_form_errors }}
+  <table>
+    <thead><tr><th>تنوع</th><th>تعداد</th></tr></thead>
+    <tbody>{% for line in lines %}<tr><td>{{ line.variant.errors }}{{ line.variant }}</td>
+    <td>{{ line.non_field_errors }}{{ line.quantity.errors }}{{ line.quantity }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <button type="submit">پیش‌نمایش صورتحساب</button>
+</form>
+{% endblock %}

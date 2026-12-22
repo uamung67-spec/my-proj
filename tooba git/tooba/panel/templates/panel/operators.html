@@ -1,0 +1,22 @@
+{% extends "panel/base.html" %}
+{% block content %}
+<p><a href="{% url 'dashboard' %}">بازگشت به مدیریت</a></p>
+<h1>ادمین‌های سفارش</h1>
+<ul>
+  {% for operator in operators %}
+  <li>
+    {{ operator.username }}
+    {% if operator.is_active %}
+      <form class="inline" method="post" action="{% url 'revoke_operator' operator.pk %}">
+        {% csrf_token %}<button type="submit">لغو دسترسی {{ operator.username }}</button>
+      </form>
+    {% else %}· دسترسی لغوشده{% endif %}
+  </li>
+  {% empty %}<li>هنوز ادمینی ثبت نشده است.</li>
+  {% endfor %}
+</ul>
+<h2>افزودن ادمین سفارش</h2>
+<form method="post">
+  {% csrf_token %}{{ form.as_p }}<button type="submit">افزودن</button>
+</form>
+{% endblock %}

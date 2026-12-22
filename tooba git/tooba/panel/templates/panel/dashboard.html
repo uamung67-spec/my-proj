@@ -1,0 +1,17 @@
+{% extends "panel/base.html" %}
+{% block content %}
+<h1>مدیریت طوبی وود</h1>
+<p>حساب {{ user.username }} · {% if user.is_superuser %}مالک{% else %}ادمین سفارش{% endif %}</p>
+<p><a href="{% url 'catalog_admin:index' %}">مدیریت کاتالوگ</a> · <a href="{% url 'catalog_import' %}">ورود اکسل محصولات</a></p>
+<p><a href="{% url 'fulfillment_production' %}">صف تولید</a> · <a href="{% url 'fulfillment_shipping' %}">صف ارسال</a> ·
+<a href="{% url 'fulfillment_overdue' %}">اعلان دیرکرد اقساط{% if overdue_count %} ({{ overdue_count }}){% endif %}</a></p>
+<p><a href="{% url 'cancellation_queue' %}">لغو و استرداد</a></p>
+<p><a href="{% url 'manual_order' %}">ثبت سفارش تلفنی یا حضوری</a></p>
+<p><a href="{% url 'catalog_admin:guidance_guidequestion_changelist' %}">مشاور خرید</a> ·
+<a href="{% url 'catalog_admin:guidance_complement_changelist' %}">محصولات مکمل</a> ·
+<a href="{% url 'catalog_admin:guidance_carearticle_changelist' %}">آموزش نگهداری</a></p>
+{% if user.is_superuser %}<p><a href="{% url 'operators' %}">مدیریت ادمین‌ها</a></p>{% endif %}
+<form method="post" action="{% url 'logout' %}">
+  {% csrf_token %}<button type="submit">خروج</button>
+</form>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "panel/base.html" %}
+{% block content %}
+<p><a href="{% url 'catalog_admin:shop_order_change' order.pk %}">سفارش {{ order.reference }}</a> ·
+<a href="{% url 'catalog_admin:payments_receipt_changelist' %}?q={{ order.reference }}">رسیدهای سفارش</a></p>
+<h1>ثبت رسید سفارش پنل</h1>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+<p>ماندهٔ سفارش {{ result.remaining }} تومان</p>
+{% if result.pending %}<p>یک رسید در انتظار بررسی است.</p>
+{% elif result.paused %}<p>رسید تازه تا تصمیم لغو متوقف است.</p>
+{% elif result.next_row %}
+  <p>مبلغ نوبت جاری {{ result.next_row.remaining }} تومان. رسید برای بررسی ثبت می‌شود.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}{{ form.as_p }}<button type="submit">ثبت رسید</button>
+  </form>
+{% endif %}
+{{ form.non_field_errors }}
+{% endblock %}
