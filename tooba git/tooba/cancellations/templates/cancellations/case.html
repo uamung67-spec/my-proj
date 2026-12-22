@@ -1,0 +1,38 @@
+{% extends "panel/base.html" %}
+{% block title %}بررسی لغو سفارش{% endblock %}
+{% block content %}
+<p><a href="{% url 'cancellation_queue' %}">درخواست‌ها</a> ·
+<a href="{% url 'catalog_admin:shop_order_change' case.order_id %}">صورتحساب و رسیدهای سفارش</a></p>
+<h1>درخواست لغو {{ case.order.reference }}</h1>
+<p>{{ case.order.customer_name }} · {{ case.get_status_display }} · {{ case.requested_at }}</p>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+{{ form.errors }}
+<dl>
+  <dt>کل صورتحساب</dt><dd>{{ basis.total }} تومان</dd>
+  <dt>پرداخت تأییدشده در لحظهٔ درخواست</dt><dd>{{ case.requested_basis.paid }} تومان</dd>
+  <dt>پرداخت تأییدشدهٔ مبنا</dt><dd>{{ basis.paid }} تومان</dd>
+  <dt>جریمه بر مبنای کل صورتحساب</dt><dd>{{ basis.rate }}٪ · {{ basis.penalty }} تومان</dd>
+  <dt>مبلغ استرداد</dt><dd><strong>{{ basis.refund }} تومان</strong></dd>
+</dl>
+{% if case.reviewed_at %}<p>تصمیم {{ case.reviewed_by }} · {{ case.reviewed_at }}{% if case.review_note %} · {{ case.review_note }}{% endif %}</p>{% endif %}
+{% if case.status == "pending" %}
+  <p>برای تأیید لغو، رسیدهای پرداخت معلق را ابتدا بررسی کنید. نرخ جریمه در لحظهٔ درخواست ثابت شده است.</p>
+  <form method="post">
+    {% csrf_token %}{{ form.note.label_tag }}{{ form.note }}
+    <button name="action" value="approve">تأیید لغو</button>
+    <button name="action" value="reject">رد لغو و ادامه سفارش</button>
+  </form>
+{% elif case.status == "refund_pending" %}
+  <p>بازگشت وجه را خارج از سامانه انجام دهید و سپس مبلغ، شناسهٔ تراکنش و عکس رسید را اینجا ثبت کنید.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.amount.label_tag }}{{ form.amount }}
+    {{ form.reference.label_tag }}{{ form.reference }}
+    {{ form.evidence.label_tag }}{{ form.evidence }}
+    <button name="action" value="refund">ثبت بازگشت وجه انجام‌شده</button>
+  </form>
+{% elif refund %}
+  <p>استرداد {{ refund.amount }} تومان · {{ refund.recorded_by }} · {{ refund.recorded_at }}
+  · شناسه {{ refund.reference }} · <a href="{% url 'cancellation_refund_image' case.pk %}">مشاهدهٔ رسید استرداد</a></p>
+{% endif %}
+{% endblock %}

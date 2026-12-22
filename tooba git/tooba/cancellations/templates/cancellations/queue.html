@@ -1,0 +1,19 @@
+{% extends "panel/base.html" %}
+{% block title %}لغو و استرداد{% endblock %}
+{% block content %}
+<p><a href="{% url 'dashboard' %}">مدیریت</a> · <a href="{% url 'catalog_admin:cancellations_supportcontact_changelist' %}">حساب پشتیبانی</a></p>
+<h1>لغو و استرداد</h1>
+<nav aria-label="وضعیت درخواست">
+  {% for key, label in states %}
+    {% if key == selected %}<strong>{{ label }}</strong>{% else %}<a href="?status={{ key }}">{{ label }}</a>{% endif %}
+    {% if not forloop.last %} · {% endif %}
+  {% endfor %}
+</nav>
+<ul>
+  {% for case in page %}
+    <li><a href="{% url 'cancellation_case' case.pk %}">{{ case.order.reference }}</a> · {{ case.order.customer_name }} · {{ case.requested_at }}</li>
+  {% empty %}<li>درخواستی در این وضعیت نیست.</li>{% endfor %}
+</ul>
+{% if page.has_previous %}<a href="?status={{ selected }}&amp;page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+{% if page.has_next %}<a href="?status={{ selected }}&amp;page={{ page.next_page_number }}">بعدی</a>{% endif %}
+{% endblock %}

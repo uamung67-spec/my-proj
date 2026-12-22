@@ -1,0 +1,55 @@
+{% extends "panel/base.html" %}
+{% block title %}ورود محصولات از اکسل{% endblock %}
+{% block content %}
+<p><a href="{% url 'dashboard' %}">مدیریت</a> · <a href="{% url 'catalog_admin:index' %}">کاتالوگ</a></p>
+<h1>ورود محصولات از اکسل</h1>
+<p><a href="{% url 'catalog_template' %}">دانلود قالب اکسل و راهنما</a></p>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">ساخت پیش‌نمایش</button>
+</form>
+{% if plan %}
+  {% if plan.errors %}
+    <h2>خطاهای فایل</h2>
+    <p>برای ثبت، خطاهای زیر را در فایل اصلاح کنید.</p>
+    <ul>{% for error in plan.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if plan.preview %}
+    <h2>پیش‌نمایش {{ plan.preview|length }} ردیف</h2>
+    <div style="overflow-x: auto">
+      <table cellpadding="6">
+        <thead><tr><th>ردیف</th><th>محصول و دسته</th><th>تنوع</th><th>قیمت قبل / نهایی</th><th>وضعیت قبل / نهایی</th><th>فیلدها</th></tr></thead>
+        <tbody>
+          {% for row in plan.preview %}
+            <tr>
+              <td>{{ row.number }}</td>
+              <td>{{ row.product_code }} · {{ row.product_action }}<br>{{ row.name }} · {{ row.category }}</td>
+              <td>{{ row.sku }} · {{ row.action }}</td>
+              <td>{{ row.before|default_if_none:"—" }} / {{ row.price|default_if_none:"—" }}</td>
+              <td>{{ row.status_before|default_if_none:"—" }} / {{ row.status }}</td>
+              <td>
+                {% if row.details %}
+                  <details><summary>جزئیات تغییر</summary>
+                    <ul>
+                      {% for label, before, after in row.details %}
+                        <li>{{ label }}: {{ before|default:"—" }} ← {{ after }}</li>
+                      {% endfor %}
+                    </ul>
+                  </details>
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+  {% if preview %}
+    <form method="post" action="{% url 'catalog_apply' preview.pk %}">
+      {% csrf_token %}<button type="submit">تأیید و ثبت همهٔ ردیف‌ها</button>
+    </form>
+  {% endif %}
+{% endif %}
+{% endblock %}

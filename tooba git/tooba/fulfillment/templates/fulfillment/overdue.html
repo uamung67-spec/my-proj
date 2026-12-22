@@ -1,0 +1,24 @@
+{% extends "panel/base.html" %}
+{% block title %}اعلان دیرکرد اقساط{% endblock %}
+{% block content %}
+<p><a href="{% url 'dashboard' %}">مدیریت</a> · <a href="{% url 'catalog_admin:fulfillment_reminderschedule_changelist' %}">ساعت یادآوری</a></p>
+<h1>اعلان دیرکرد اقساط</h1>
+{% if show_history %}<a href="?">اعلان‌های بررسی‌نشده</a>{% else %}<a href="?history=1">نمایش سوابق</a>{% endif %}
+<ul>
+  {% for alert, day in alerts %}
+    <li>
+      <a href="{% url 'fulfillment_order' alert.installment.order_id %}">{{ alert.installment.order.reference }}</a>
+      · نوبت {{ alert.installment.number }} · سررسید {{ day }} · وضعیت فعلی {{ alert.installment.order.get_status_display }}
+      {% if alert.acknowledged_at %}
+        · بررسی‌شده توسط {{ alert.acknowledged_by }}
+      {% else %}
+        <form class="inline" method="post" action="{% url 'fulfillment_acknowledge' alert.pk %}">
+          {% csrf_token %}<button type="submit">ثبت مشاهده</button>
+        </form>
+      {% endif %}
+    </li>
+  {% empty %}<li>اعلان دیرکردی برای نمایش نیست.</li>{% endfor %}
+</ul>
+{% if page.has_previous %}<a href="?history={% if show_history %}1{% endif %}&amp;page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+{% if page.has_next %}<a href="?history={% if show_history %}1{% endif %}&amp;page={{ page.next_page_number }}">بعدی</a>{% endif %}
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "panel/base.html" %}
+{% block title %}پیگیری تولید و ارسال{% endblock %}
+{% block content %}
+<p><a href="{% url 'fulfillment_production' %}">صف تولید</a> ·
+<a href="{% url 'fulfillment_shipping' %}">صف ارسال</a> ·
+<a href="{% url 'catalog_admin:shop_order_change' order.pk %}">صورتحساب سفارش</a></p>
+<h1>{{ order.reference }}</h1>
+<p>{{ order.customer_name }} · پرداخت {{ order.get_status_display }}{% if overall %} · {{ overall }}{% endif %}</p>
+{% if cancellation %}<p><a href="{% url 'cancellation_case' cancellation.pk %}">{{ cancellation.get_status_display }}</a></p>{% endif %}
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+{{ form.errors }}
+{% if production %}
+  <h2>تولید</h2>
+  <p>{{ production.get_status_display }}{% if production_due %} · موعد آماده‌شدن {{ production_due }}{% endif %}</p>
+  {% if not cancellation %}
+  {% if production.status == "waiting" or production.status == "started" %}
+    <form method="post">{% csrf_token %}
+      {% if production.status == "waiting" %}
+        <button name="action" value="start">تأیید شروع تولید</button>
+      {% else %}<button name="action" value="finish">ثبت پایان تولید</button>{% endif %}
+    </form>
+  {% endif %}
+  {% if production.status == "started" %}
+    <form method="post">{% csrf_token %}
+      <label for="production-date">موعد شمسی آماده‌شدن</label>
+      <input id="production-date" name="day" placeholder="۱۴۰۵/۱۰/۲۷" required>
+      <label for="production-note">دلیل تغییر</label>
+      <input id="production-note" name="note" maxlength="500" required>
+      <button name="action" value="production_date">ثبت و اطلاع به مشتری</button>
+    </form>
+  {% endif %}
+  {% endif %}
+{% endif %}
+<h2>مرسوله‌ها</h2>
+{% for shipment, day in shipments %}
+  <h3>{{ shipment.get_group_display }}</h3>
+  <p>{{ shipment.get_status_display }}{% if day %} · موعد تقریبی تحویل {{ day }}{% endif %}
+  {% if shipment.tracking_code %} · کد رهگیری {{ shipment.tracking_code }}{% endif %}</p>
+  {% if not cancellation and shipment.status != "delivered" %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="shipment" value="{{ shipment.pk }}">
+      {% if shipment.status == "waiting" %}
+        <button name="action" value="ready">آمادهٔ ارسال</button>
+      {% elif shipment.status == "ready" %}
+        <label for="tracking-{{ shipment.pk }}">کد رهگیری اختیاری</label>
+        <input id="tracking-{{ shipment.pk }}" name="tracking" maxlength="100">
+        <button name="action" value="send">ثبت ارسال</button>
+      {% elif shipment.status == "sent" %}
+        <button name="action" value="deliver">ثبت تحویل</button>
+      {% endif %}
+    </form>
+    <form method="post">{% csrf_token %}<input type="hidden" name="shipment" value="{{ shipment.pk }}">
+      <label for="delivery-date-{{ shipment.pk }}">موعد شمسی تحویل</label>
+      <input id="delivery-date-{{ shipment.pk }}" name="day" placeholder="۱۴۰۵/۱۰/۲۷" required>
+      <label for="delivery-note-{{ shipment.pk }}">توضیح موعد تحویل</label>
+      <input id="delivery-note-{{ shipment.pk }}" name="note" maxlength="500" required>
+      <button name="action" value="delivery_date">ثبت و اطلاع به مشتری</button>
+    </form>
+  {% endif %}
+{% empty %}<p>مرسوله‌ای ثبت نشده است.</p>{% endfor %}
+{% if not cancellation %}
+<h2>پیام برای مشتری</h2>
+<form method="post">{% csrf_token %}
+  <label for="customer-note">متن پیام</label>
+  <textarea id="customer-note" name="note" rows="3" cols="32" maxlength="500" required></textarea>
+  <button name="action" value="note">ثبت پیام</button>
+</form>
+{% endif %}
+<h2>تاریخچهٔ تولید و ارسال</h2>
+<ul>
+{% for event, old_day, new_day in events %}
+  <li>{{ event.created }} · {{ event.actor }} · {{ event.get_action_display }}
+    {% if new_day %} · {% if old_day %}{{ old_day }} ← {% endif %}{{ new_day }}{% endif %}
+    {% if event.note %} · {{ event.note }}{% endif %}</li>
+{% empty %}<li>تغییری ثبت نشده است.</li>{% endfor %}
+</ul>
+{% endblock %}
