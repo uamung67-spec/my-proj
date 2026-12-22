@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Tooba Wood backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 Asia/Tehran
+Persistent=true
+Unit=tooba-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,71 @@
+طوبی وود | اجرای محلی در VS Code روی ویندوز
+
+این فایل همراه کل کد پروژه در TOOBA_VSCODE_READY.zip قرار دارد.
+پیش‌نیاز: Python 3.12، VS Code، اینترنت برای نصب کتابخانه‌ها و توکن ربات از BotFather.
+
+۱) فایل ZIP را در یک پوشهٔ تازه استخراج کنید. در VS Code از File > Open Folder
+همان پوشه‌ای را باز کنید که manage.py و requirements.txt در آن هستند.
+از Terminal > New Terminal یک PowerShell باز کنید. دستور زیر باید True بدهد:
+
+Test-Path .\manage.py
+
+۲) این دستورها را به ترتیب در ترمینال اول اجرا کنید:
+
+py -3.12 --version
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:TOOBA_LOCAL = '1'
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py createsuperuser
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+
+اگر در همین پوشه قبلاً مالک ساخته‌اید، خط createsuperuser را تکرار نکنید.
+ترمینال اول باید برای اجرای پنل باز بماند. سپس در مرورگر همین رایانه بروید به:
+http://127.0.0.1:8000/login/
+
+۳) در پنل، ابتدا تعرفهٔ ارسال و کارمزد اقساط را در «تنظیمات صورتحساب»
+و شماره کارت و نام صاحب حساب را در «کارت مقصد» ثبت کنید.
+بدون تنظیم تعرفه، ثبت سفارش ممکن نیست.
+برای محصولات تکی از پنل و برای ورود گروهی از TOOBA_PRODUCTS_TEMPLATE.xlsx
+و بخش ورود اکسل پنل استفاده کنید.
+
+۴) برای اجرای ربات، ترمینال دوم PowerShell را در همان پوشهٔ پروژه باز کنید:
+
+$env:TOOBA_LOCAL = '1'
+$env:TOOBA_BOT_TOKEN = Read-Host 'Telegram bot token'
+.\.venv\Scripts\python.exe -m tooba.bot
+
+توکن BotFather را در پاسخ به پرسش ترمینال وارد کنید. ترمینال دوم نیز باید باز
+بماند. در تلگرام به ربات /start بفرستید. توکن را در کد یا فایل ZIP ذخیره نکنید.
+اگر از پراکسی محلی v2rayN استفاده می‌کنید، پیش از خط اجرای ربات این متغیر را
+با پورت واقعی پراکسی HTTP یا Mixed خود تنظیم کنید. 10808 فقط نمونه است:
+
+$env:TOOBA_BOT_PROXY = 'http://127.0.0.1:10808'
+
+پورت را در تنظیمات v2rayN ببینید و با این دستور آزمایش کنید:
+curl.exe --proxy http://127.0.0.1:10808 --connect-timeout 10 --max-time 20 -I https://api.telegram.org
+اگر پورت SOCKS5 دارید، مقدار TOOBA_BOT_PROXY را با socks5:// شروع کنید.
+پس از استخراج نسخهٔ جدید، دستور pip install مرحلهٔ ۲ را دوباره اجرا کنید.
+
+۵) برای آزمون، ترمینال سوم PowerShell را در همان پوشه باز کنید:
+
+$env:TOOBA_LOCAL = '1'
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py test --noinput
+
+نشانی http://127.0.0.1:8000/healthz/ باید {"status":"ok"} برگرداند.
+برای توقف پنل یا ربات، در ترمینال مربوط Ctrl+C بزنید.
+در اجرای بعدی، فقط متغیر TOOBA_LOCAL و دستور runserver در ترمینال اول
+و سه خط مرحلهٔ ۴ در ترمینال دوم لازم است.
+
+فایل‌های مهم:
+manage.py                 دستورهای دیتابیس، پنل و تست
+requirements.txt          کتابخانه‌های پایتون
+tooba/bot.py              کد اجرای ربات
+tooba/settings.py         تنظیمات محلی و سرور
+TOOBA_PRODUCTS_TEMPLATE.xlsx  قالب اکسل محصولات
+TOOBA_ADMIN_GUIDE_FA.txt  راهنمای مدیریت فروشگاه
+deploy/                   نمونهٔ تنظیمات سرور لینوکس، برای اجرای محلی لازم نیست
+
+این بسته برای اجرا و بررسی محلی است. اجرای دائمی روی سرور به آدرس میزبان،
+دسترسی و تنظیمات PostgreSQL و HTTPS همان سرور نیاز دارد.

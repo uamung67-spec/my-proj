@@ -1,0 +1,23 @@
+[Unit]
+Description=Tooba Wood web panel
+After=network.target
+
+[Service]
+Type=exec
+User=tooba
+Group=tooba
+WorkingDirectory=/srv/tooba/current
+EnvironmentFile=/etc/tooba/tooba.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/srv/tooba/current/.venv/bin/gunicorn --bind 127.0.0.1:8010 --workers 1 --threads 4 --timeout 60 tooba.wsgi:application
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/tooba/media
+
+[Install]
+WantedBy=multi-user.target

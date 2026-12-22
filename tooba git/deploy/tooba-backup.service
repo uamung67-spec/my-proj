@@ -1,0 +1,17 @@
+[Unit]
+Description=Tooba Wood database and media backup
+
+[Service]
+Type=oneshot
+User=tooba
+Group=tooba
+WorkingDirectory=/srv/tooba/current
+EnvironmentFile=/etc/tooba/tooba.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/srv/tooba/current/.venv/bin/python -m tooba.operations backup /var/backups/tooba
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/backups/tooba
