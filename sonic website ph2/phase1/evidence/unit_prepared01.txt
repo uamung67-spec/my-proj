@@ -1,0 +1,74 @@
+TAP version 13
+# (node:7477) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://./src/lib/cms/project-policy.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to ./package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: readiness requires title
+ok 1 - readiness requires title
+  ---
+  duration_ms: 1.855687
+  type: 'test'
+  ...
+# Subtest: readiness requires slug
+ok 2 - readiness requires slug
+  ---
+  duration_ms: 0.231399
+  type: 'test'
+  ...
+# Subtest: readiness requires summary
+ok 3 - readiness requires summary
+  ---
+  duration_ms: 0.193712
+  type: 'test'
+  ...
+# Subtest: readiness requires description
+ok 4 - readiness requires description
+  ---
+  duration_ms: 0.116439
+  type: 'test'
+  ...
+# Subtest: readiness requires coverId
+ok 5 - readiness requires coverId
+  ---
+  duration_ms: 0.170091
+  type: 'test'
+  ...
+# Subtest: only exact temporary statements are blocked
+ok 6 - only exact temporary statements are blocked
+  ---
+  duration_ms: 0.459509
+  type: 'test'
+  ...
+# Subtest: short real content and absent recommendations are allowed
+ok 7 - short real content and absent recommendations are allowed
+  ---
+  duration_ms: 0.219356
+  type: 'test'
+  ...
+# Subtest: wrong cover, identifier or server readiness errors cannot pass
+ok 8 - wrong cover, identifier or server readiness errors cannot pass
+  ---
+  duration_ms: 0.182326
+  type: 'test'
+  ...
+# Subtest: slug has a single safe path segment, not an internal draft ID
+ok 9 - slug has a single safe path segment, not an internal draft ID
+  ---
+  duration_ms: 0.414155
+  type: 'test'
+  ...
+# Subtest: alt keys are scoped by role and ID; reorder and removal are safe
+ok 10 - alt keys are scoped by role and ID; reorder and removal are safe
+  ---
+  duration_ms: 0.590453
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99.365575

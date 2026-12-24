@@ -1,0 +1,71 @@
+
+> build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 26ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.6s
+  Running TypeScript ...
+  Finished TypeScript in 7.4s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/12) ...
+  Generating static pages using 3 workers (3/12) 
+  Generating static pages using 3 workers (6/12) 
+  Generating static pages using 3 workers (9/12) 
+✓ Generating static pages using 3 workers (12/12) in 169ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /about
+├ ƒ /admin
+├ ƒ /admin/[resource]
+├ ƒ /admin/[resource]/[id]
+├ ƒ /admin/history
+├ ƒ /admin/login
+├ ƒ /admin/media
+├ ƒ /admin/preview
+├ ƒ /admin/requests
+├ ƒ /admin/security
+├ ƒ /admin/settings/[key]
+├ ƒ /admin/setup
+├ ƒ /api/admin/auth/login
+├ ƒ /api/admin/auth/logout
+├ ƒ /api/admin/auth/setup
+├ ƒ /api/admin/backup
+├ ƒ /api/admin/documents/[key]
+├ ƒ /api/admin/history
+├ ƒ /api/admin/media
+├ ƒ /api/admin/media/[id]
+├ ƒ /api/admin/preview
+├ ƒ /api/admin/projects/check
+├ ƒ /api/admin/requests/[id]
+├ ƒ /api/admin/requests/[id]/attachment
+├ ƒ /api/admin/resources/[resource]
+├ ƒ /api/admin/resources/[resource]/[id]
+├ ƒ /api/admin/security
+├ ƒ /api/contact
+├ ƒ /api/health
+├ ƒ /brand
+├ ƒ /contact
+├ ƒ /insights
+├ ƒ /insights/[slug]
+├ ƒ /media/[id]/[name]
+├ ƒ /privacy
+├ ƒ /projects
+├ ƒ /projects/[slug]
+├ ƒ /robots.txt
+├ ƒ /services
+├ ƒ /services/[slug]
+├ ƒ /sitemap.xml
+└ ƒ /terms
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
